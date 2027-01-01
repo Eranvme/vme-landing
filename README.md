@@ -29,6 +29,15 @@ After a booking, Vme admin sends the confirmation, a Google Calendar invite (whe
 Workspace is connected), reminders before the start, and a "meeting started" email to anyone
 not in the call yet.
 
+### When Vme admin is down
+
+The page tries admin twice (10 seconds each). If both fail, it sends the registration to
+`/api/save-registration`, which keeps it in Netlify Blobs (`pending-registrations`), and the
+visitor carries on as usual. `replay-registrations` runs every 15 minutes, delivers what is
+waiting with its original time, and deletes it here. Anything admin calls invalid moves to
+`rejected-registrations`. Every send has a `submissionId`, so a retry never counts twice.
+Deploy the matching vme-admin version first. Tests: `npm install && npm test`.
+
 ### Per-person links
 
 The page copies the `?ref=` URL parameter into the hidden `source` field (`direct` when absent).
